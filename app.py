@@ -2,7 +2,7 @@ import tempfile
 import os
 import uuid
 import math
-
+                
 from pathlib import Path
 from datetime import date, datetime, timedelta
 
@@ -473,14 +473,16 @@ def register():
 
             return redirect(url_for("home"))
 
-        except Exception:
+        except Exception as e:
 
-            db.session.rollback()
+    db.session.rollback()
 
-            flash(
-                "Account could not be created. Please try again.",
-                "error"
-            )
+    app.logger.exception("REGISTRATION ERROR")
+
+    flash(
+        f"Registration failed: {str(e)}",
+        "error"
+    )
 
     return render_template("register.html")
 
