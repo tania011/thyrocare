@@ -1,3 +1,4 @@
+import tempfile
 import os
 import uuid
 import math
@@ -75,10 +76,6 @@ login_manager.login_message = "Please login to access ThyroCare."
 # =====================================================
 # FILE UPLOAD CONFIGURATION
 # =====================================================
-
-UPLOAD_FOLDER = Path(app.instance_path) / "uploads"
-
-UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {
     "pdf", "png", "jpg", "jpeg", "bmp", "tiff"
@@ -684,26 +681,33 @@ def scanner():
                 uploaded_file.filename
             )
 
-            unique_name = (
-                f"{uuid.uuid4().hex}_{original_name}"
-            )
-
-            file_path = UPLOAD_FOLDER / unique_name
+            extension = Path(original_name).suffix.lower()
 
             try:
 
-                uploaded_file.save(file_path)
+                # Vercel writable temporary storage
+                with tempfile.TemporaryDirectory() as temp_dir:
 
-                result = scan_report(
-                    str(file_path)
-                )
+                    file_path = Path(temp_dir) / (
+                        f"{uuid.uuid4().hex}{extension}"
+                    )
 
-                analysis = analyze_thyroid(
-                    result["extracted_values"],
-                    result["raw_text"]
-                )
+                    uploaded_file.save(str(file_path))
+
+                    result = scan_report(
+                        str(file_path)
+                    )
+
+                    analysis = analyze_thyroid(
+                        result["extracted_values"],
+                        result["raw_text"]
+                    )
 
             except Exception as error_exception:
+
+                app.logger.exception(
+                    "Thyroid report scanning failed"
+                )
 
                 error = (
                     f"Could not read report: {error_exception}"
