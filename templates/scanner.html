@@ -1,0 +1,550 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThyroCare AI | Smart Report Scanner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body { background: #faf7fc; }
+
+        .scanner-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .upload-box, .result-card, .analysis-section {
+            background: white;
+            border: 1px solid #eee7f3;
+            border-radius: 22px;
+            padding: 28px;
+            margin-top: 25px;
+            box-shadow: 0 5px 22px rgba(120,91,150,.05);
+        }
+
+        .upload-box {
+            border: 2px dashed #c9b5dc;
+            text-align: center;
+            background: #fdfbff;
+        }
+
+        .upload-btn, .save-btn {
+            background: #8769a5;
+            color: white;
+            padding: 13px 22px;
+            border: 0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .upload-btn:hover, .save-btn:hover {
+            background: #71538f;
+        }
+
+        .save-btn { width: 100%; }
+
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .field-card {
+            background: #f7f2fb;
+            padding: 17px;
+            border-radius: 15px;
+            border: 1px solid #eadff3;
+        }
+
+        .field-card label {
+            display: block;
+            font-size: 12px;
+            color: #71558e;
+            font-weight: 700;
+            margin: 10px 0 5px;
+        }
+
+        .field-card input, .date-field {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ded3e9;
+            border-radius: 8px;
+            background: white;
+            color: #34364d;
+            box-sizing: border-box;
+        }
+
+        .date-field {
+            max-width: 250px;
+            margin-top: 8px;
+        }
+
+        .error-message {
+            background: #fbe9ed;
+            color: #a34f65;
+            padding: 13px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .success-message {
+            background: #e8f4ee;
+            color: #39765b;
+            padding: 13px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .raw-text {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #faf8fc;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .top-links {
+            display: flex;
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .top-links a {
+            color: #80639d;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .analysis-section {
+            background: linear-gradient(145deg,#ffffff,#f7f1fc);
+        }
+
+        .analysis-heading {
+            color: #49365e;
+            margin-bottom: 8px;
+        }
+
+        .analysis-subtitle {
+            color: #888096;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .overall-card {
+            background: #f1eafa;
+            border: 1px solid #dfd0ee;
+            border-radius: 17px;
+            padding: 22px;
+            margin-top: 22px;
+        }
+
+        .overall-card h3 {
+            color: #71558e;
+            margin-top: 0;
+        }
+
+        .overall-card p {
+            color: #51465e;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 15px;
+            margin-top: 22px;
+        }
+
+        .analysis-card {
+            padding: 20px;
+            border-radius: 17px;
+            background: white;
+            border: 1px solid #e9dff1;
+        }
+
+        .analysis-card h3 {
+            color: #71558e;
+            margin: 0 0 12px;
+        }
+
+        .analysis-value {
+            font-size: 27px;
+            font-weight: 700;
+            color: #463654;
+            margin: 8px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin: 5px 0 12px;
+        }
+
+        .status-normal {
+            background: #e4f3e9;
+            color: #39765b;
+        }
+
+        .status-high {
+            background: #fbe8e8;
+            color: #ad5050;
+        }
+
+        .status-low {
+            background: #e8effb;
+            color: #526eaa;
+        }
+
+        .status-unavailable {
+            background: #f0edf3;
+            color: #766d80;
+        }
+
+        .analysis-message {
+            color: #777080;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .reference-info {
+            font-size: 11px;
+            color: #95889f;
+            margin-top: 12px;
+        }
+
+        .medical-note {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0e9f7;
+            color: #665477;
+            border-radius: 12px;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .section-label {
+            color: #a083bd;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        @media(max-width:700px) {
+            .fields-grid, .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .scanner-container { padding: 12px; }
+
+            .upload-box, .result-card, .analysis-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main-content scanner-container">
+
+    <div class="top-links">
+        <a href="/">← Dashboard</a>
+        <a href="/history">♡ Health History</a>
+    </div>
+
+    <div style="margin-top:30px;">
+        <p class="section-label">SMART HEALTH TECHNOLOGY</p>
+
+        <h1 style="font-family:Poppins;color:#49365e;">
+            Thyroid Report Scanner ✧
+        </h1>
+
+        <p style="color:#9291a1;margin-top:10px;line-height:1.7;">
+            Upload your laboratory report and let ThyroCare AI
+            extract and analyze your thyroid readings.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="{{ 'success-message' if category == 'success' else 'error-message' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" enctype="multipart/form-data" class="upload-box">
+
+        <div style="font-size:45px;color:#a88bc9;">⇧</div>
+
+        <h2 style="font-family:Poppins;color:#49365e;margin:12px 0;">
+            Upload Your Lab Report
+        </h2>
+
+        <p style="color:#9291a1;font-size:13px;">
+            Supported formats: PDF, PNG, JPG, JPEG
+        </p>
+
+        <input type="file"
+               name="report"
+               accept=".pdf,.png,.jpg,.jpeg,.bmp,.tiff"
+               required>
+
+        <br>
+
+        <button type="submit" class="upload-btn">
+            Scan My Report →
+        </button>
+
+    </form>
+
+    {% if error %}
+        <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+
+        {% if analysis %}
+
+            <div class="analysis-section">
+
+                <p class="section-label">YOUR REPORT INSIGHTS</p>
+
+                <h2 class="analysis-heading">
+                    Your Thyroid Analysis ✨
+                </h2>
+
+                <p class="analysis-subtitle">
+                    ThyroCare AI compares your extracted readings with
+                    the reference ranges provided by your laboratory.
+                </p>
+
+                <!-- COMBINED INTERPRETATION -->
+
+                {% if analysis.overall %}
+
+                    <div class="overall-card">
+
+                        <h3>
+                            ✧ Overall Thyroid Interpretation
+                        </h3>
+
+                        <p>
+                            {{ analysis.overall }}
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+                <!-- INDIVIDUAL TEST ANALYSIS -->
+
+                <div class="analysis-grid">
+
+                    {% for test in ["TSH", "T3", "T4"] %}
+
+                        {% set item = analysis[test] %}
+
+                        <div class="analysis-card">
+
+                            <h3>
+                                {{ item.test_name if item.test_name else test }}
+                            </h3>
+
+                            <div class="analysis-value">
+                                {{ item.value if item.value is not none else "--" }}
+                            </div>
+
+                            {% if item.unit %}
+                                <p style="font-size:12px;color:#95889f;">
+                                    {{ item.unit }}
+                                </p>
+                            {% endif %}
+
+                            {% if item.status == "Normal" %}
+
+                                <span class="status status-normal">
+                                    ✓ Normal
+                                </span>
+
+                            {% elif item.status == "High" %}
+
+                                <span class="status status-high">
+                                    ↑ High
+                                </span>
+
+                            {% elif item.status == "Low" %}
+
+                                <span class="status status-low">
+                                    ↓ Low
+                                </span>
+
+                            {% else %}
+
+                                <span class="status status-unavailable">
+                                    {{ item.status }}
+                                </span>
+
+                            {% endif %}
+
+                            <p class="analysis-message">
+                                {{ item.message }}
+                            </p>
+
+                            <p class="reference-info">
+                                Reference range:
+                                {{ item.reference_range if item.reference_range else "Not available" }}
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="medical-note">
+
+                    <strong>Important health information</strong>
+
+                    <p>
+                        These results compare readings with laboratory
+                        reference ranges. They do not establish a
+                        thyroid diagnosis. TSH, Free T3, Free T4 and
+                        Total T3/T4 have different clinical meanings.
+                        A healthcare professional should interpret
+                        the complete report along with symptoms,
+                        medicines and medical history.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        <!-- EXTRACTED VALUES AND VERIFICATION -->
+
+        <div class="result-card">
+
+            <p class="section-label">REPORT VERIFICATION</p>
+
+            <h2 style="font-family:Poppins;color:#49365e;">
+                Automatically Extracted Values
+            </h2>
+
+            <p style="color:#9291a1;font-size:12px;margin-top:8px;line-height:1.7;">
+                Check the extracted values, units and reference ranges
+                against your original laboratory report before saving.
+            </p>
+
+            <form method="POST" action="/save-report">
+
+                <label style="display:block;margin-top:22px;font-size:13px;font-weight:600;color:#71558e;">
+                    Report date
+                </label>
+
+                <input class="date-field"
+                       type="date"
+                       name="report_date"
+                       value="{{ today }}"
+                       required>
+
+                <div class="fields-grid">
+
+                    {% for test in ["TSH", "T3", "T4"] %}
+
+                        {% set extracted = result.extracted_values[test] %}
+
+                        <div class="field-card">
+
+                            <h3 style="color:#71558e;">
+                                {{ test }}
+                            </h3>
+
+                            <label>Extracted value</label>
+
+                            <input type="number"
+                                   step="any"
+                                   min="0"
+                                   name="{{ test|lower }}"
+                                   value="{{ extracted.value if extracted.value is not none else '' }}"
+                                   placeholder="Not detected">
+
+                            <label>Unit</label>
+
+                            <input type="text"
+                                   name="{{ test|lower }}_unit"
+                                   value="{{ extracted.unit }}"
+                                   placeholder="Not detected">
+
+                            <label>Reference range</label>
+
+                            <input type="text"
+                                   name="{{ test|lower }}_range"
+                                   value="{{ extracted.reference_range }}"
+                                   placeholder="Not detected">
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <input type="hidden"
+                       name="raw_text"
+                       value="{{ result.raw_text }}">
+
+                <p style="font-size:12px;color:#8c7180;margin-top:20px;line-height:1.6;">
+                    Please verify every reading against your original
+                    report. Leave missing values blank.
+                </p>
+
+                <label style="display:flex;gap:9px;align-items:center;margin-top:12px;font-size:12px;">
+
+                    <input type="checkbox" required>
+
+                    I have verified the extracted values against my report.
+
+                </label>
+
+                <button type="submit" class="save-btn">
+                    Confirm & Save Report →
+                </button>
+
+            </form>
+
+            <h3 style="margin:25px 0 12px;color:#49365e;">
+                Extracted Report Text
+            </h3>
+
+            <div class="raw-text">{{ result.raw_text }}</div>
+
+            <p style="font-size:11px;color:#a07889;margin-top:18px;">
+                Educational support only. Extracted readings do not
+                establish a diagnosis.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

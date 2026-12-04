@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThyroCare - Register</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f8f5fc;
+            font-family: Arial, sans-serif;
+            color: #40394d;
+        }
+        .card {
+            width: 90%;
+            max-width: 400px;
+            padding: 35px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px #d9cce8;
+        }
+        h1 { text-align: center; color: #8063a6; }
+        p { text-align: center; color: #82788e; }
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #ded4eb;
+            border-radius: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            border: 0;
+            border-radius: 10px;
+            background: #9879bd;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        a { color: #8063a6; text-decoration: none; }
+        .message { text-align: center; color: #a34c65; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>💜 Create Account</h1>
+    <p>Join ThyroCare AI</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <input type="text" name="name" placeholder="Full Name" required>
+        <input type="email" name="email" placeholder="Email address" required>
+        <input type="password" name="password" placeholder="Create Password (minimum 8 characters)" minlength="8" required>
+        <button type="submit">Create Account</button>
+    </form>
+
+    <p>Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+</div>
+</body>
+</html>

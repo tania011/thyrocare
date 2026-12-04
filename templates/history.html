@@ -1,0 +1,568 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ThyroCare AI | Health Progress</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #faf7fc;
+        }
+
+        .history-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 15px;
+        }
+
+        .top-link {
+            color: #80639d;
+            text-decoration: none;
+        }
+
+        .page-heading {
+            color: #49365e;
+            margin-top: 28px;
+        }
+
+        .subtitle {
+            color: #9291a1;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .history-card {
+            background: white;
+            padding: 24px;
+            border-radius: 18px;
+            border: 1px solid #eee7f3;
+            margin-top: 22px;
+            box-shadow: 0 5px 22px rgba(120,91,150,.04);
+        }
+
+        .section-label {
+            color: #a083bd;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .overview-item {
+            background: #f7f2fb;
+            border: 1px solid #eadff3;
+            padding: 19px;
+            border-radius: 15px;
+        }
+
+        .overview-item h3 {
+            color: #80639d;
+            margin: 0 0 12px;
+            font-size: 14px;
+        }
+
+        .overview-value {
+            color: #49365e;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .unit-text {
+            color: #95889f;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .comparison-item {
+            background: #fcfaff;
+            border: 1px solid #e9dff1;
+            border-radius: 15px;
+            padding: 18px;
+        }
+
+        .comparison-item h3 {
+            color: #71558e;
+            margin-top: 0;
+        }
+
+        .comparison-number {
+            font-size: 23px;
+            color: #49365e;
+            font-weight: 700;
+        }
+
+        .change-text {
+            color: #80639d;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 22px;
+            border: 1px solid #eee7f3;
+            border-radius: 18px;
+            margin-top: 20px;
+        }
+
+        .chart-card h3 {
+            color: #71558e;
+            margin-top: 0;
+        }
+
+        .chart-wrapper {
+            height: 260px;
+            position: relative;
+        }
+
+        .chart-note {
+            font-size: 12px;
+            color: #8c8196;
+            line-height: 1.7;
+            margin-top: 15px;
+        }
+
+        .history-table {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0edf3;
+            font-size: 12px;
+        }
+
+        th {
+            color: #80639d;
+            background: #f7f2fb;
+        }
+
+        td {
+            color: #55546a;
+        }
+
+        .action-link {
+            display: inline-block;
+            margin-top: 18px;
+            background: #8769a5;
+            color: white;
+            padding: 12px 17px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px 10px;
+            color: #9291a1;
+        }
+
+        .info-note {
+            background: #f1eafa;
+            color: #665477;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        @media(max-width:700px) {
+            .overview-grid,
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .history-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main-content history-container">
+
+    <a href="/" class="top-link">← Dashboard</a>
+
+    <p class="section-label" style="margin-top:30px;">
+        YOUR HEALTH JOURNEY
+    </p>
+
+    <h1 class="page-heading">
+        Thyroid Health Progress ✧
+    </h1>
+
+    <p class="subtitle">
+        Track your saved thyroid reports, compare readings
+        and view changes over time.
+    </p>
+
+    {% if reports %}
+
+        <!-- LATEST REPORT -->
+
+        <div class="history-card">
+
+            <p class="section-label">LATEST REPORT</p>
+
+            <h2 style="color:#49365e;">
+                Your Latest Readings
+            </h2>
+
+            <p class="subtitle">
+                Report date: {{ latest_report.report_date }}
+            </p>
+
+            <div class="overview-grid">
+
+                <div class="overview-item">
+                    <h3>TSH</h3>
+
+                    <div class="overview-value">
+                        {{ latest_report.tsh if latest_report.tsh is not none else "—" }}
+                    </div>
+
+                    <div class="unit-text">
+                        {{ latest_report.tsh_unit or "Unit not available" }}
+                    </div>
+                </div>
+
+                <div class="overview-item">
+                    <h3>T3</h3>
+
+                    <div class="overview-value">
+                        {{ latest_report.t3 if latest_report.t3 is not none else "—" }}
+                    </div>
+
+                    <div class="unit-text">
+                        {{ latest_report.t3_unit or "Unit not available" }}
+                    </div>
+                </div>
+
+                <div class="overview-item">
+                    <h3>T4</h3>
+
+                    <div class="overview-value">
+                        {{ latest_report.t4 if latest_report.t4 is not none else "—" }}
+                    </div>
+
+                    <div class="unit-text">
+                        {{ latest_report.t4_unit or "Unit not available" }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- REPORT COMPARISON -->
+
+        <div class="history-card">
+
+            <p class="section-label">REPORT COMPARISON</p>
+
+            <h2 style="color:#49365e;">
+                Previous vs Current Report
+            </h2>
+
+            {% if previous_report %}
+
+                <p class="subtitle">
+                    Comparing {{ previous_report.report_date }}
+                    with {{ latest_report.report_date }}.
+                </p>
+
+                <div class="comparison-grid">
+
+                    {% for test in ["tsh", "t3", "t4"] %}
+
+                        {% set item = comparison[test] %}
+
+                        <div class="comparison-item">
+
+                            <h3>{{ test|upper }}</h3>
+
+                            {% if item.available %}
+
+                                <div class="comparison-number">
+                                    {{ item.current }}
+                                </div>
+
+                                <p class="subtitle">
+                                    Previous: {{ item.previous }}
+                                </p>
+
+                                <p class="change-text">
+                                    {% if item.difference > 0 %}
+                                        ↑ Increased by {{ item.difference }}
+                                    {% elif item.difference < 0 %}
+                                        ↓ Decreased by {{ item.difference|abs }}
+                                    {% else %}
+                                        = No numerical change
+                                    {% endif %}
+                                </p>
+
+                            {% else %}
+
+                                <p class="subtitle">
+                                    Comparison unavailable.
+                                    One or both reports are missing this value.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty">
+                    <h3>Your first report is saved ♡</h3>
+                    <p>
+                        Upload another report to unlock
+                        previous vs current comparison.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- PROGRESS GRAPHS -->
+
+        <div class="history-card">
+
+            <p class="section-label">VISUAL HEALTH TRACKING</p>
+
+            <h2 style="color:#49365e;">
+                Thyroid Progress Graphs
+            </h2>
+
+            <p class="subtitle">
+                View your recorded readings across report dates.
+            </p>
+
+            <div class="chart-card">
+                <h3>TSH Trend</h3>
+                <div class="chart-wrapper">
+                    <canvas id="tshChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>T3 Trend</h3>
+                <div class="chart-wrapper">
+                    <canvas id="t3Chart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>T4 Trend</h3>
+                <div class="chart-wrapper">
+                    <canvas id="t4Chart"></canvas>
+                </div>
+            </div>
+
+            <div class="info-note">
+                <strong>How to understand these graphs</strong>
+                <p>
+                    The graphs show numerical changes in your saved
+                    readings. An increase or decrease does not
+                    automatically mean improvement or worsening.
+                    Compare reports only when the test type and
+                    measurement units are the same. Discuss changes
+                    with your healthcare professional.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- COMPLETE HISTORY -->
+
+        <div class="history-card">
+
+            <p class="section-label">YOUR SAVED RECORDS</p>
+
+            <h2 style="color:#49365e;">
+                All Thyroid Reports
+            </h2>
+
+            <div class="history-table">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Report Date</th>
+                            <th>TSH</th>
+                            <th>T3</th>
+                            <th>T4</th>
+                            <th>Saved On</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for report in reports %}
+
+                            <tr>
+
+                                <td>{{ report.report_date }}</td>
+
+                                <td>
+                                    {{ report.tsh if report.tsh is not none else "—" }}
+                                    <br>
+                                    <small>{{ report.tsh_unit or "" }}</small>
+                                </td>
+
+                                <td>
+                                    {{ report.t3 if report.t3 is not none else "—" }}
+                                    <br>
+                                    <small>{{ report.t3_unit or "" }}</small>
+                                </td>
+
+                                <td>
+                                    {{ report.t4 if report.t4 is not none else "—" }}
+                                    <br>
+                                    <small>{{ report.t4_unit or "" }}</small>
+                                </td>
+
+                                <td>
+                                    {{ report.created_at.strftime("%d %b %Y") if report.created_at else "—" }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+        <a href="/scanner" class="action-link">
+            + Add New Report →
+        </a>
+
+    {% else %}
+
+        <div class="history-card empty">
+            <h3>No saved reports yet ♡</h3>
+
+            <p>
+                Once you verify and save a thyroid report,
+                your health journey will appear here.
+            </p>
+
+            <a href="/scanner" class="action-link">
+                Upload Your First Report →
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- GRAPH DATA -->
+
+{% if reports %}
+
+<script>
+
+    const chartLabels = {{ chart_labels | tojson }};
+    const chartData = {{ chart_data | tojson }};
+
+    function createProgressChart(canvasId, label, values) {
+
+        const canvas = document.getElementById(canvasId);
+
+        if (!canvas) return;
+
+        new Chart(canvas, {
+            type: "line",
+
+            data: {
+                labels: chartLabels,
+
+                datasets: [{
+                    label: label,
+                    data: values,
+                    borderColor: "#8769a5",
+                    backgroundColor: "rgba(135,105,165,0.12)",
+                    borderWidth: 3,
+                    pointRadius: 5,
+                    pointBackgroundColor: "#8769a5",
+                    fill: true,
+                    tension: 0.3,
+                    spanGaps: false
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: false
+                    }
+                }
+            }
+        });
+    }
+
+    createProgressChart("tshChart", "TSH", chartData.tsh);
+    createProgressChart("t3Chart", "T3", chartData.t3);
+    createProgressChart("t4Chart", "T4", chartData.t4);
+
+</script>
+
+{% endif %}
+
+</body>
+</html>

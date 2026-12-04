@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThyroCare | Appointments</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{margin:0;background:#f8f6fb;color:#51445f;padding:25px}
+.container{max-width:950px;margin:auto}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2,h3{color:#624b7b}
+.subtitle{color:#94869f}
+.card{background:white;border:1px solid #eee6f4;border-radius:17px;padding:23px;margin:20px 0;box-shadow:0 4px 15px #6b4c8110}
+label{display:block;margin:14px 0 7px;font-size:14px;font-weight:600}
+input,textarea{width:100%;padding:12px;border:1px solid #e5dbea;border-radius:9px;font-size:14px;background:#fdfbff}
+textarea{min-height:85px;resize:vertical}
+button,.btn{border:0;background:#8062a5;color:white;padding:11px 17px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block;margin-top:14px;font-size:13px}
+.delete{background:#bd718b}
+.complete{background:#6c9c83}
+.back{background:#eee5f7;color:#795b9b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.appointment{border-left:5px solid #c6a5dc}
+.status{display:inline-block;background:#f0e8f8;color:#795b9b;padding:6px 12px;border-radius:20px;font-size:12px}
+.notice{padding:13px;background:#faf4fc;border-radius:10px;color:#78658b;font-size:13px;line-height:1.6}
+@media(max-width:600px){body{padding:14px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>📅 Doctor Appointments</h1>
+            <p class="subtitle">Manage your doctor visits and follow-up schedule.</p>
+        </div>
+        <a href="/" class="btn back">← Dashboard</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="notice">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" class="card">
+        <h2>Add Appointment Schedule</h2>
+
+        <label>Doctor Name</label>
+        <input name="doctor_name" placeholder="Enter doctor name">
+
+        <div class="grid">
+            <div>
+                <label>Last Doctor Visit</label>
+                <input type="date" name="last_visit_date" required max="{{ today }}">
+            </div>
+            <div>
+                <label>Doctor Prescribed Follow-up Interval (days)</label>
+                <input type="number" name="followup_interval_days" min="1" max="3650" placeholder="Example: 30" required>
+            </div>
+        </div>
+
+        <label>Doctor's Instructions / Notes</label>
+        <textarea name="notes" placeholder="Enter doctor's instructions"></textarea>
+
+        <button type="submit">Save Appointment Schedule</button>
+    </form>
+
+    <h2>Your Appointments</h2>
+
+    {% if appointments %}
+        {% for appointment in appointments %}
+            <div class="card appointment">
+                <h3>{{ appointment.doctor_name or "Doctor Appointment" }}</h3>
+                <p><strong>Last Visit:</strong> {{ appointment.last_visit_date }}</p>
+                <p><strong>Follow-up Interval:</strong> {{ appointment.followup_interval_days }} days</p>
+                <p><strong>Next Appointment:</strong> {{ appointment.next_visit_date }}</p>
+                <p><span class="status">{{ appointment.status }}</span></p>
+
+                {% if appointment.notes %}
+                    <p><strong>Notes:</strong> {{ appointment.notes }}</p>
+                {% endif %}
+
+                {% if appointment.status == "Upcoming" %}
+                    <form method="POST" action="{{ url_for('complete_appointment', appointment_id=appointment.id) }}">
+                        <button class="complete" type="submit">Mark Completed</button>
+                    </form>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('delete_appointment', appointment_id=appointment.id) }}" onsubmit="return confirm('Delete this appointment?')">
+                    <button class="delete" type="submit">Delete Appointment</button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="card">
+            <h3>No appointments added yet.</h3>
+            <p class="subtitle">Add your doctor's prescribed follow-up schedule above.</p>
+        </div>
+    {% endif %}
+
+    <div class="notice">
+        Reminder: The next appointment date is calculated using the interval prescribed by your doctor. Thyroid report trends alone should not be used to change your follow-up date.
+    </div>
+</div>
+</body>
+</html>

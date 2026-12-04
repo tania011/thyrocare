@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Profile | ThyroCare AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f8f5fc;
+            color: #40374c;
+            padding: 35px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #8063a5;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #81778c;
+        }
+
+        .form-card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(110, 85, 140, 0.08);
+        }
+
+        .section-title {
+            color: #8063a5;
+            font-size: 19px;
+            margin: 25px 0 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee7f5;
+        }
+
+        .section-title:first-child {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #e4dbea;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            background: #fdfbff;
+            color: #40374c;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #a98bc9;
+            box-shadow: 0 0 0 3px rgba(169, 139, 201, 0.12);
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #9274b4;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .save-btn:hover {
+            background: #795a9c;
+        }
+
+        .flash {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: #e8f6ec;
+            color: #27683c;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #8063a5;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .note {
+            background: #f5f0fa;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #756783;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 600px) {
+            .row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>My Health Profile</h1>
+        <p>Help ThyroCare understand your health and wellness preferences.</p>
+    </div>
+
+    <div class="form-card">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <h2 class="section-title">Personal Information</h2>
+
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="name"
+                       value="{{ profile.name if profile else '' }}"
+                       placeholder="Enter your name" required>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" name="age" min="1" max="120"
+                           value="{{ profile.age if profile and profile.age else '' }}"
+                           placeholder="Enter your age">
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender">
+                        <option value="">Select gender</option>
+                        <option value="Female" {% if profile and profile.gender == 'Female' %}selected{% endif %}>Female</option>
+                        <option value="Male" {% if profile and profile.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Other" {% if profile and profile.gender == 'Other' %}selected{% endif %}>Other</option>
+                        <option value="Prefer not to say" {% if profile and profile.gender == 'Prefer not to say' %}selected{% endif %}>Prefer not to say</option>
+                    </select>
+                </div>
+            </div>
+
+            <h2 class="section-title">Dietary Preferences</h2>
+
+            <div class="form-group">
+                <label>Choose your diet</label>
+                <select name="diet_preference">
+                    <option value="">Select diet preference</option>
+                    <option value="Vegetarian" {% if profile and profile.diet_preference == 'Vegetarian' %}selected{% endif %}>Vegetarian</option>
+                    <option value="Non-Vegetarian" {% if profile and profile.diet_preference == 'Non-Vegetarian' %}selected{% endif %}>Non-Vegetarian</option>
+                    <option value="Vegan" {% if profile and profile.diet_preference == 'Vegan' %}selected{% endif %}>Vegan</option>
+                </select>
+            </div>
+
+            <h2 class="section-title">Health Information</h2>
+
+            <div class="form-group">
+                <label>Existing Health Conditions</label>
+                <textarea name="health_conditions"
+                          placeholder="Example: Diabetes, Blood Pressure, etc.">{{ profile.health_conditions if profile else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Allergies</label>
+                <textarea name="allergies"
+                          placeholder="Mention any food or medicine allergies">{{ profile.allergies if profile else '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Current Medications</label>
+                <textarea name="medications"
+                          placeholder="Mention medicines you currently take, if any">{{ profile.medications if profile else '' }}</textarea>
+            </div>
+
+            <h2 class="section-title">Lifestyle Information</h2>
+
+            <div class="form-group">
+                <label>Activity Level</label>
+                <select name="activity_level">
+                    <option value="">Select activity level</option>
+                    <option value="Low" {% if profile and profile.activity_level == 'Low' %}selected{% endif %}>Low - Mostly sitting</option>
+                    <option value="Moderate" {% if profile and profile.activity_level == 'Moderate' %}selected{% endif %}>Moderate - Some daily activity</option>
+                    <option value="Active" {% if profile and profile.activity_level == 'Active' %}selected{% endif %}>Active - Regular exercise</option>
+                </select>
+            </div>
+
+            <div class="note">
+                Your health profile will help us personalize future wellness
+                suggestions. It does not replace medical advice or a doctor's
+                diagnosis.
+            </div>
+
+            <button type="submit" class="save-btn">
+                Save My Health Profile
+            </button>
+
+        </form>
+
+    </div>
+
+    <div style="text-align:center;">
+        <a href="/" class="back-link">← Back to Home</a>
+    </div>
+
+</div>
+
+</body>
+</html>

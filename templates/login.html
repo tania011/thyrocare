@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThyroCare - Login</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f8f5fc;
+            font-family: Arial, sans-serif;
+            color: #40394d;
+        }
+        .card {
+            width: 90%;
+            max-width: 400px;
+            padding: 35px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px #d9cce8;
+        }
+        h1 { text-align: center; color: #8063a6; }
+        p { text-align: center; color: #82788e; }
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #ded4eb;
+            border-radius: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            border: 0;
+            border-radius: 10px;
+            background: #9879bd;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        a { color: #8063a6; text-decoration: none; }
+        .message { text-align: center; color: #a34c65; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>💜 ThyroCare AI</h1>
+    <p>Welcome back! Login to continue.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <input type="email" name="email" placeholder="Email address" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+    </form>
+
+    <p>Don't have an account? <a href="{{ url_for('register') }}">Create Account</a></p>
+</div>
+</body>
+</html>

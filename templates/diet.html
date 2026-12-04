@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet Planner | ThyroCare AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f8f5fc;
+            color: #40394d;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .back {
+            display: inline-block;
+            color: #8062a5;
+            text-decoration: none;
+            margin-bottom: 22px;
+            font-weight: 600;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #e9dcf8, #f5eafa);
+            padding: 35px;
+            border-radius: 22px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+            color: #57436f;
+        }
+
+        .hero p {
+            color: #71657d;
+            line-height: 1.6;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 18px rgba(80, 60, 100, 0.05);
+        }
+
+        .profile-card h3 {
+            color: #70528f;
+            margin-bottom: 12px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag {
+            background: #f0e8f8;
+            color: #72548d;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .section-title {
+            margin: 28px 0 15px;
+            color: #57436f;
+        }
+
+        .meal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 17px;
+        }
+
+        .meal-card {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 4px 18px rgba(80, 60, 100, 0.05);
+            border: 1px solid #f0eaf5;
+        }
+
+        .meal-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .meal-card h3 {
+            color: #70528f;
+            margin-bottom: 10px;
+        }
+
+        .meal-card p {
+            color: #706879;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .note {
+            background: #fff9ed;
+            border-left: 4px solid #d8b66d;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 25px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .edit-btn {
+            display: inline-block;
+            background: #8062a5;
+            color: white;
+            padding: 11px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .empty a {
+            color: #8062a5;
+        }
+
+        @media(max-width: 600px) {
+            body { padding: 15px; }
+            .hero { padding: 24px; }
+            .hero h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a href="/" class="back">← Back to Dashboard</a>
+
+    <div class="hero">
+        <h1>🥗 Your Personal Diet Planner</h1>
+        <p>
+            Simple meal suggestions based on your food preference.
+            Build healthy eating habits with a balanced daily routine.
+        </p>
+    </div>
+
+    {% if profile %}
+
+    <div class="profile-card">
+        <h3>Your Health Profile</h3>
+
+        <div class="tags">
+            <span class="tag">
+                Diet: {{ profile.diet_preference or "Not specified" }}
+            </span>
+
+            <span class="tag">
+                Activity: {{ profile.activity_level or "Not specified" }}
+            </span>
+
+            {% if profile.allergies %}
+            <span class="tag">
+                Allergies: {{ profile.allergies }}
+            </span>
+            {% endif %}
+
+            {% if profile.health_conditions %}
+            <span class="tag">
+                Health conditions: {{ profile.health_conditions }}
+            </span>
+            {% endif %}
+        </div>
+
+        <a href="/profile" class="edit-btn">Edit Health Profile</a>
+    </div>
+
+    {% set diet = (profile.diet_preference or "vegetarian")|lower %}
+
+    <h2 class="section-title">Your Daily Meal Suggestions</h2>
+
+    <div class="meal-grid">
+
+        <div class="meal-card">
+            <div class="meal-icon">🌅</div>
+            <h3>Breakfast</h3>
+            {% if diet == "vegan" %}
+                <p>Vegetable poha, sprouts, or oats made with plant-based milk. Add a seasonal fruit.</p>
+            {% elif diet in ["non-vegetarian", "non vegetarian", "non_vegetarian"] %}
+                <p>Boiled eggs with whole-wheat toast, vegetable poha, or oats with fruit.</p>
+            {% else %}
+                <p>Vegetable poha, besan chilla with curd, or oats with milk and seasonal fruit.</p>
+            {% endif %}
+        </div>
+
+        <div class="meal-card">
+            <div class="meal-icon">🍎</div>
+            <h3>Mid-Morning</h3>
+            <p>Seasonal fruit such as apple, guava, or orange. Drink enough water.</p>
+        </div>
+
+        <div class="meal-card">
+            <div class="meal-icon">🍛</div>
+            <h3>Lunch</h3>
+            {% if diet == "vegan" %}
+                <p>Roti or rice, dal, mixed vegetables, and a salad. Choose plant-based protein sources.</p>
+            {% elif diet in ["non-vegetarian", "non vegetarian", "non_vegetarian"] %}
+                <p>Roti or rice, dal, cooked vegetables, salad, and grilled chicken or fish if preferred.</p>
+            {% else %}
+                <p>Roti or rice, dal, seasonal vegetables, curd, and salad.</p>
+            {% endif %}
+        </div>
+
+        <div class="meal-card">
+            <div class="meal-icon">☕</div>
+            <h3>Evening Snack</h3>
+            {% if diet == "vegan" %}
+                <p>Roasted chana, makhana, sprouts, or a handful of nuts.</p>
+            {% else %}
+                <p>Roasted chana, makhana, sprouts, or a handful of nuts. You can also have a glass of milk if suitable.</p>
+            {% endif %}
+        </div>
+
+        <div class="meal-card">
+            <div class="meal-icon">🌙</div>
+            <h3>Dinner</h3>
+            {% if diet == "vegan" %}
+                <p>Vegetable khichdi without ghee, tofu with vegetables, or dal with roti.</p>
+            {% elif diet in ["non-vegetarian", "non vegetarian", "non_vegetarian"] %}
+                <p>Vegetable khichdi, dal with roti, or grilled chicken with cooked vegetables.</p>
+            {% else %}
+                <p>Vegetable khichdi, dal with roti, or paneer with cooked vegetables.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty">
+        <h2>Complete Your Health Profile First 💜</h2>
+        <p>Your diet preference and other details will help us prepare your meal suggestions.</p>
+        <a href="/profile">Create Your Health Profile</a>
+    </div>
+
+    {% endif %}
+
+    <div class="note">
+        <strong>Important Health Note:</strong>
+        These are general meal ideas, not a thyroid treatment plan.
+        No food in this planner is claimed to cure thyroid conditions.
+        If you have food allergies, medical conditions, or dietary restrictions,
+        confirm that these suggestions are suitable with your doctor or dietitian.
+        Take thyroid medication exactly as prescribed and follow your clinician's
+        instructions about food and medication timing.
+    </div>
+
+</div>
+</body>
+</html>

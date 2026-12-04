@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThyroCare AI | Dashboard</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+        body{background:#f8f6fb;color:#40394d}
+        .app-layout{display:flex;min-height:100vh}
+        .sidebar{width:245px;background:#fff;padding:28px 18px;border-right:1px solid #eee8f4;flex-shrink:0}
+        .brand{font-size:23px;font-weight:700;color:#795b9b;margin-bottom:35px;padding-left:10px}
+        .brand span{display:block;font-size:11px;color:#a092af;font-weight:400;letter-spacing:2px;margin-top:4px}
+        .menu-title{font-size:11px;color:#a69bb1;font-weight:700;letter-spacing:1.5px;margin:22px 10px 12px}
+        .nav-item{display:block;text-decoration:none;color:#71677d;padding:12px 13px;border-radius:11px;margin-bottom:7px;font-size:14px;transition:.2s}
+        .nav-item:hover,.nav-item.active{background:#f0e8f8;color:#795b9b;font-weight:600}
+        .main-content{flex:1;padding:30px;min-width:0}
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px;gap:15px}
+        .topbar h2{color:#51445f;font-size:23px}
+        .topbar p{color:#9a90a4;font-size:13px;margin-top:5px}
+        .user-tag{background:#eee5f7;color:#795b9b;padding:10px 16px;border-radius:20px;font-size:13px}
+        .welcome-banner{background:linear-gradient(120deg,#e9ddf6,#f5eafa);padding:32px;border-radius:20px;margin-bottom:28px}
+        .welcome-banner h1{color:#57436f;font-size:27px;margin-bottom:10px}
+        .welcome-banner p{color:#756783;line-height:1.6;max-width:650px;font-size:14px}
+        .primary-btn{display:inline-block;text-decoration:none;background:#8062a5;color:white;padding:11px 19px;border-radius:10px;margin-top:19px;font-size:13px;font-weight:600;border:0;cursor:pointer}
+        .section-heading{color:#57436f;font-size:19px;margin:27px 0 16px}
+        .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+        .stat-card{background:white;padding:22px;border-radius:17px;border:1px solid #f0eaf5}
+        .stat-icon{font-size:25px;margin-bottom:13px}
+        .stat-card h3{color:#78658b;font-size:14px;font-weight:500;margin-bottom:8px}
+        .stat-card p{font-size:20px;color:#51445f;font-weight:700}
+        .stat-card small{color:#a096aa;display:block;margin-top:7px;font-size:12px}
+        .content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-top:22px}
+        .panel{background:white;padding:23px;border-radius:17px;border:1px solid #f0eaf5}
+        .panel h3{color:#5d4b70;margin-bottom:18px;font-size:17px}
+        .quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+        .quick-card{display:block;text-decoration:none;background:#faf7fd;padding:18px;border-radius:13px;border:1px solid #f0eaf5;transition:.2s}
+        .quick-card:hover{background:#f0e8f8;transform:translateY(-2px)}
+        .quick-card .icon{font-size:24px;margin-bottom:10px}
+        .quick-card h4{color:#6d5488;font-size:14px;margin-bottom:6px}
+        .quick-card p{color:#93889e;font-size:12px;line-height:1.5}
+        .reminder-panel{background:#faf7fd;border-radius:13px;padding:17px;color:#8d8298;font-size:13px;line-height:1.6}
+        .footer{text-align:center;color:#a59bad;font-size:12px;margin-top:35px;padding-bottom:10px}
+        @media(max-width:900px){.sidebar{width:205px}.content-grid{grid-template-columns:1fr}}
+        @media(max-width:650px){
+            .app-layout{flex-direction:column}
+            .sidebar{width:100%;border-right:none;border-bottom:1px solid #eee8f4}
+            .sidebar nav{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+            .menu-title{grid-column:1/-1}
+            .main-content{padding:18px}
+            .stats-grid{grid-template-columns:1fr}
+            .quick-grid{grid-template-columns:1fr 1fr}
+            .topbar h2{font-size:19px}
+            .welcome-banner h1{font-size:23px}
+        }
+    </style>
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="brand">💜 ThyroCare AI
+            <span>YOUR HEALTH COMPANION</span>
+        </div>
+        <nav>
+            <div class="menu-title">MAIN MENU</div>
+            <a href="/" class="nav-item active">🏠 Dashboard</a>
+            <a href="/scanner" class="nav-item">📄 Report Scanner</a>
+            <a href="/history" class="nav-item">📊 Health History</a>
+            <a href="/profile" class="nav-item">👤 My Profile</a>
+            <a href="/diet" class="nav-item">🥗 Diet Planner</a>
+            <a href="/wellness" class="nav-item">🧘 Wellness Studio</a>
+
+            <div class="menu-title">HEALTH TOOLS</div>
+            <a href="/appointments" class="nav-item">📅 Appointment Calendar</a>
+            <a href="/analytics" class="nav-item">📈 Health Analytics</a>
+
+            <div class="menu-title">ACCOUNT</div>
+            <a href="/profile" class="nav-item">⚙️ Settings</a>
+            <a href="/logout" class="nav-item">🚪 Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <h2>Dashboard</h2>
+                <p>Your personal thyroid wellness overview</p>
+            </div>
+            <div class="user-tag">
+                💜 Welcome{% if health_profile and health_profile.name %}, {{ health_profile.name }}{% else %} Back!{% endif %}
+            </div>
+        </div>
+
+        <section class="welcome-banner">
+            <h1>Your Health, Your Priority 💜</h1>
+            <p>Welcome to ThyroCare AI — your personal thyroid wellness companion. Scan your medical reports, track your health history and explore personalized wellness suggestions.</p>
+            <a href="/scanner" class="primary-btn">Upload New Report →</a>
+        </section>
+
+        <h2 class="section-heading">Health Overview</h2>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📄</div>
+                <h3>Medical Reports</h3>
+                <p>{{ report_count }} Reports</p>
+                <small>
+                    {% if latest_report %}
+                        Latest report: {{ latest_report.report_date }}
+                    {% else %}
+                        No reports saved yet
+                    {% endif %}
+                </small>
+                <a href="/history" class="primary-btn">View History →</a>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">👤</div>
+                <h3>Health Profile</h3>
+                <p>{{ profile_completion }}% Complete</p>
+                <small>Status: {{ profile_status }}</small>
+                <a href="/profile" class="primary-btn">Update Profile →</a>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🥗</div>
+                <h3>Diet Planner</h3>
+                <p>
+                    {% if health_profile and health_profile.diet_preference %}
+                        {{ health_profile.diet_preference|title }}
+                    {% else %}
+                        Not Selected
+                    {% endif %}
+                </p>
+                <small>Your saved dietary preference</small>
+                <a href="/diet" class="primary-btn">Explore Diet →</a>
+            </div>
+        </section>
+
+        <div class="content-grid">
+            <section class="panel">
+                <h3>Quick Access</h3>
+                <div class="quick-grid">
+                    <a href="/scanner" class="quick-card">
+                        <div class="icon">📤</div>
+                        <h4>Upload Report</h4>
+                        <p>Scan your thyroid test report.</p>
+                    </a>
+                    <a href="/profile" class="quick-card">
+                        <div class="icon">👤</div>
+                        <h4>Health Profile</h4>
+                        <p>View and update your details.</p>
+                    </a>
+                    <a href="/history" class="quick-card">
+                        <div class="icon">📊</div>
+                        <h4>Health History</h4>
+                        <p>Track your previous reports.</p>
+                    </a>
+                    <a href="/diet" class="quick-card">
+                        <div class="icon">🥗</div>
+                        <h4>Diet Planner</h4>
+                        <p>Explore meals based on your diet preference.</p>
+                    </a>
+                    <a href="/wellness" class="quick-card">
+                        <div class="icon">🧘</div>
+                        <h4>Wellness Studio</h4>
+                        <p>Explore yoga, exercises and video tutorials.</p>
+                    </a>
+                    <a href="/appointments" class="quick-card">
+                        <div class="icon">📅</div>
+                        <h4>Appointments</h4>
+                        <p>Manage doctor visits and follow-ups.</p>
+                    </a>
+                    <a href="/analytics" class="quick-card">
+                        <div class="icon">📈</div>
+                        <h4>Health Analytics</h4>
+                        <p>Compare your thyroid report values.</p>
+                    </a>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>Health Reminders 🔔</h3>
+                <div class="reminder-panel">
+                    <p><strong>Stay Consistent!</strong></p>
+                    <p>Keep your health profile updated and save your thyroid reports regularly to monitor changes over time.</p>
+                    <p style="margin-top:12px;">Visit Appointment Calendar to manage your doctor-prescribed follow-up schedule.</p>
+                </div>
+                <a href="/appointments" class="primary-btn">Manage Appointments →</a>
+            </section>
+        </div>
+
+        <div class="footer">ThyroCare AI © 2026 | Your Health, Our Priority 💜</div>
+    </main>
+</div>
+</body>
+</html>

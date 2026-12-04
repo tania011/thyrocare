@@ -1,0 +1,623 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness Studio | ThyroCare AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f8f5fc;
+            color: #40394d;
+            padding: 28px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .back {
+            display: inline-block;
+            text-decoration: none;
+            color: #8062a5;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #e9dcf8, #f5eafa);
+            padding: 36px;
+            border-radius: 22px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            color: #57436f;
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #766985;
+            line-height: 1.7;
+            max-width: 700px;
+        }
+
+        .profile-strip {
+            background: white;
+            padding: 20px;
+            border-radius: 17px;
+            margin-bottom: 25px;
+            border: 1px solid #eee7f5;
+        }
+
+        .profile-strip h3 {
+            color: #70528f;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #f0e8f8;
+            color: #765895;
+            padding: 8px 13px;
+            border-radius: 20px;
+            margin: 4px;
+            font-size: 13px;
+        }
+
+        .section-title {
+            color: #57436f;
+            margin: 28px 0 16px;
+            font-size: 21px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            padding: 10px 18px;
+            border: 1px solid #e7dced;
+            border-radius: 22px;
+            background: white;
+            color: #765895;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .filter-btn.active {
+            background: #8062a5;
+            color: white;
+        }
+
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .activity-card {
+            background: white;
+            padding: 23px;
+            border-radius: 18px;
+            border: 1px solid #eee8f4;
+            box-shadow: 0 4px 15px rgba(80, 60, 100, 0.04);
+        }
+
+        .activity-icon {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .activity-card h3 {
+            color: #70528f;
+            margin-bottom: 9px;
+        }
+
+        .activity-card p {
+            font-size: 13px;
+            color: #81778d;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .activity-meta {
+            color: #9a87ae;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .steps {
+            background: #faf7fd;
+            padding: 13px;
+            border-radius: 11px;
+            margin-bottom: 13px;
+        }
+
+        .steps strong {
+            color: #70528f;
+            font-size: 13px;
+        }
+
+        .steps ol {
+            padding-left: 20px;
+            margin-top: 8px;
+        }
+
+        .steps li {
+            color: #766d80;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .precaution {
+            background: #fff8ec;
+            padding: 11px;
+            border-radius: 9px;
+            color: #92794e;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .video-section {
+            background: white;
+            border-radius: 19px;
+            padding: 24px;
+            margin-top: 30px;
+            border: 1px solid #eee8f4;
+        }
+
+        .video-section h2 {
+            color: #70528f;
+            margin-bottom: 10px;
+        }
+
+        .video-section > p {
+            color: #82788e;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+            margin-top: 22px;
+        }
+
+        .video-card h3 {
+            color: #70528f;
+            margin-bottom: 12px;
+            font-size: 17px;
+        }
+
+        .video-frame {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 14px;
+            background: #f0e8f8;
+        }
+
+        .video-frame iframe {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            border: 0;
+        }
+
+        .video-card p {
+            margin-top: 10px;
+            color: #82788e;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .video-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #8062a5;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .video-link:hover {
+            text-decoration: underline;
+        }
+
+        .progress-panel {
+            background: white;
+            padding: 22px;
+            border-radius: 17px;
+            margin-top: 25px;
+            border: 1px solid #eee8f4;
+        }
+
+        .progress-bar {
+            height: 9px;
+            background: #eee8f4;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #9877b8;
+            transition: width 0.3s;
+        }
+
+        .health-note {
+            background: #fff8ec;
+            border-left: 4px solid #d8b66d;
+            padding: 17px;
+            border-radius: 10px;
+            margin-top: 25px;
+            color: #786b55;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .footer {
+            text-align: center;
+            color: #a095a9;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .hero {
+                padding: 24px;
+            }
+
+            .hero h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/" class="back">← Back to Dashboard</a>
+
+    <section class="hero">
+        <h1>🧘 ThyroCare Wellness Studio</h1>
+
+        <p>
+            Your personal space for gentle yoga, daily movement and
+            healthy habits. Explore guided activities and follow
+            simple instructions at your own comfortable pace.
+        </p>
+    </section>
+
+    <section class="profile-strip">
+
+        <h3>Your Activity Profile</h3>
+
+        {% if profile %}
+
+            <span class="tag">
+                Name: {{ profile.name or "User" }}
+            </span>
+
+            <span class="tag">
+                Activity Level:
+                {{ profile.activity_level or "Not specified" }}
+            </span>
+
+        {% else %}
+
+            <p>Please complete your health profile.</p>
+
+            <a href="/profile">Complete Profile</a>
+
+        {% endif %}
+
+    </section>
+
+    <h2 class="section-title">Explore Activities</h2>
+
+    <div class="filter-buttons">
+
+        <button class="filter-btn active"
+                onclick="filterActivities('All', this)">
+            All Activities
+        </button>
+
+        <button class="filter-btn"
+                onclick="filterActivities('Yoga', this)">
+            🧘 Yoga
+        </button>
+
+        <button class="filter-btn"
+                onclick="filterActivities('Exercise', this)">
+            🏃 Exercise
+        </button>
+
+    </div>
+
+    <div class="activity-grid">
+
+        {% for activity in activities %}
+
+        <article class="activity-card"
+                 data-category="{{ activity.category }}">
+
+            <div class="activity-icon">
+
+                {% if activity.category == "Yoga" %}
+                    🧘
+                {% else %}
+                    🏃
+                {% endif %}
+
+            </div>
+
+            <h3>{{ activity.name }}</h3>
+
+            <p>{{ activity.description }}</p>
+
+            <div class="activity-meta">
+                {{ activity.category }} ·
+                {{ activity.level }} ·
+                {{ activity.duration }}
+            </div>
+
+            <div class="steps">
+
+                <strong>How to do it:</strong>
+
+                <ol>
+
+                    {% for step in activity.steps %}
+
+                        <li>{{ step }}</li>
+
+                    {% endfor %}
+
+                </ol>
+
+            </div>
+
+            <div class="precaution">
+
+                <strong>Safety:</strong>
+
+                {{ activity.precautions }}
+
+            </div>
+
+            <br>
+
+            <button class="complete-btn"
+                    onclick="markComplete(this)"
+                    style="background:#8062a5;color:white;border:0;padding:10px 16px;border-radius:9px;cursor:pointer;">
+
+                Mark as Completed ✓
+
+            </button>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <section class="progress-panel">
+
+        <h3 style="color:#70528f;">
+            Your Activity Progress 🌸
+        </h3>
+
+        <p style="color:#8c8197;font-size:13px;margin-top:8px;">
+
+            Completed activities:
+
+            <strong id="completedCount">0</strong> /
+
+            {{ activities|length }}
+
+        </p>
+
+        <div class="progress-bar">
+
+            <div class="progress-fill" id="progressFill"></div>
+
+        </div>
+
+    </section>
+
+    <section class="video-section">
+
+        <h2>🎬 Yoga & Exercise Video Tutorials</h2>
+
+        <p>
+            Follow visual demonstrations to understand movements
+            and practice at your own comfortable pace.
+        </p>
+
+        <div class="video-grid">
+
+            <div class="video-card">
+
+                <h3>🧘 Gentle Beginner Yoga</h3>
+
+                <div class="video-frame">
+
+                    <iframe
+                        src="https://www.youtube-nocookie.com/embed/yXy4gbjopIE"
+                        title="Gentle Beginner Yoga"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen>
+                    </iframe>
+
+                </div>
+
+                <p>
+                    Gentle stretching and beginner-friendly
+                    yoga movements.
+                </p>
+
+                <a class="video-link"
+                   href="https://www.youtube.com/watch?v=yXy4gbjopIE"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    Open Yoga Video on YouTube ↗
+
+                </a>
+
+            </div>
+
+            <div class="video-card">
+
+                <h3>🏃 Beginner Exercise – NHS</h3>
+
+                <div class="video-frame">
+
+                    <iframe
+                        src="https://www.youtube-nocookie.com/embed/a44ayeoSfKM"
+                        title="NHS Beginner Aerobics"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen>
+                    </iframe>
+
+                </div>
+
+                <p>
+                    Beginner aerobics demonstration.
+                    Start slowly and adjust the duration to your ability.
+                </p>
+
+                <a class="video-link"
+                   href="https://www.youtube.com/watch?v=a44ayeoSfKM"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    Open Exercise Video on YouTube ↗
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="health-note">
+
+        <strong>Important Health Information:</strong>
+
+        These activities are for general fitness and relaxation.
+        Yoga and exercise are not treatments or cures for thyroid
+        disorders. Choose activities according to your abilities
+        and medical advice. Stop if you experience pain, dizziness,
+        chest discomfort or unusual breathlessness. Consult a
+        healthcare professional before starting a new exercise
+        routine if you have health limitations.
+
+    </div>
+
+    <div class="footer">
+
+        ThyroCare AI © 2026 | Small Steps, Healthier Habits 💜
+
+    </div>
+
+</div>
+
+
+<script>
+
+    function filterActivities(category, button) {
+
+        const cards = document.querySelectorAll(".activity-card");
+
+        const buttons = document.querySelectorAll(".filter-btn");
+
+        buttons.forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        cards.forEach(card => {
+
+            if (
+                category === "All" ||
+                card.dataset.category === category
+            ) {
+
+                card.style.display = "block";
+
+            } else {
+
+                card.style.display = "none";
+
+            }
+
+        });
+
+    }
+
+
+    function markComplete(button) {
+
+        if (button.classList.contains("done")) {
+            return;
+        }
+
+        button.classList.add("done");
+
+        button.style.background = "#648b76";
+
+        button.innerText = "Completed ✓";
+
+        const completed = document.querySelectorAll(
+            ".complete-btn.done"
+        ).length;
+
+        const total = document.querySelectorAll(
+            ".activity-card"
+        ).length;
+
+        document.getElementById("completedCount").innerText =
+            completed;
+
+        const percentage = total > 0
+            ? (completed / total) * 100
+            : 0;
+
+        document.getElementById("progressFill").style.width =
+            percentage + "%";
+
+    }
+
+</script>
+
+</body>
+</html>
