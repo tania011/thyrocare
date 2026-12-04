@@ -1,8 +1,9 @@
+
 import tempfile
 import os
 import uuid
 import math
-                
+
 from pathlib import Path
 from datetime import date, datetime, timedelta
 
@@ -65,11 +66,8 @@ db = SQLAlchemy(app)
 # =====================================================
 
 login_manager = LoginManager()
-
 login_manager.init_app(app)
-
 login_manager.login_view = "login"
-
 login_manager.login_message = "Please login to access ThyroCare."
 
 
@@ -113,10 +111,7 @@ class Patient(UserMixin, db.Model):
 
 class ThyroidReport(db.Model):
 
-    id = db.Column(
-        db.Integer,
-        primary_key=True
-    )
+    id = db.Column(db.Integer, primary_key=True)
 
     user_id = db.Column(
         db.Integer,
@@ -156,10 +151,7 @@ class ThyroidReport(db.Model):
 
 class HealthProfile(db.Model):
 
-    id = db.Column(
-        db.Integer,
-        primary_key=True
-    )
+    id = db.Column(db.Integer, primary_key=True)
 
     user_id = db.Column(
         db.Integer,
@@ -193,10 +185,7 @@ class HealthProfile(db.Model):
 
 class DoctorAppointment(db.Model):
 
-    id = db.Column(
-        db.Integer,
-        primary_key=True
-    )
+    id = db.Column(db.Integer, primary_key=True)
 
     user_id = db.Column(
         db.Integer,
@@ -273,7 +262,6 @@ def initialize_database():
     }
 
     inspector = inspect(db.engine)
-
     existing_tables = inspector.get_table_names()
 
     for table_name, migration_sql in migrations.items():
@@ -288,14 +276,8 @@ def initialize_database():
 
         if "user_id" not in columns:
 
-            db.session.execute(
-                text(migration_sql)
-            )
-
+            db.session.execute(text(migration_sql))
             db.session.commit()
-
-    # Existing unassigned records are intentionally
-    # NOT assigned to any user automatically.
 
 
 # =====================================================
@@ -461,7 +443,6 @@ def register():
             )
 
             db.session.add(user)
-
             db.session.commit()
 
             login_user(user)
@@ -475,14 +456,14 @@ def register():
 
         except Exception as e:
 
-    db.session.rollback()
+            db.session.rollback()
 
-    app.logger.exception("REGISTRATION ERROR")
+            app.logger.exception("REGISTRATION ERROR")
 
-    flash(
-        f"Registration failed: {str(e)}",
-        "error"
-    )
+            flash(
+                f"Registration failed: {str(e)}",
+                "error"
+            )
 
     return render_template("register.html")
 
@@ -532,10 +513,7 @@ def login():
                 ("pbkdf2:", "scrypt:")
             ):
 
-                user.password = generate_password_hash(
-                    password
-                )
-
+                user.password = generate_password_hash(password)
                 db.session.commit()
 
         if not user or not password_valid:
@@ -595,13 +573,11 @@ def home():
     health_profile = get_user_profile()
 
     profile_fields = [
-
         health_profile.name if health_profile else None,
         health_profile.age if health_profile else None,
         health_profile.gender if health_profile else None,
         health_profile.diet_preference if health_profile else None,
         health_profile.activity_level if health_profile else None
-
     ]
 
     completed_fields = sum(
@@ -614,13 +590,9 @@ def home():
     )
 
     profile_status = (
-
         "Complete" if profile_completion == 100
-
         else "In Progress" if profile_completion > 0
-
         else "Not Started"
-
     )
 
     next_appointment = get_user_appointments().filter(
@@ -687,7 +659,6 @@ def scanner():
 
             try:
 
-                # Vercel writable temporary storage
                 with tempfile.TemporaryDirectory() as temp_dir:
 
                     file_path = Path(temp_dir) / (
@@ -696,9 +667,7 @@ def scanner():
 
                     uploaded_file.save(str(file_path))
 
-                    result = scan_report(
-                        str(file_path)
-                    )
+                    result = scan_report(str(file_path))
 
                     analysis = analyze_thyroid(
                         result["extracted_values"],
@@ -752,17 +721,9 @@ def save_report():
 
             report_date=report_date,
 
-            tsh=safe_float(
-                request.form.get("tsh")
-            ),
-
-            t3=safe_float(
-                request.form.get("t3")
-            ),
-
-            t4=safe_float(
-                request.form.get("t4")
-            ),
+            tsh=safe_float(request.form.get("tsh")),
+            t3=safe_float(request.form.get("t3")),
+            t4=safe_float(request.form.get("t4")),
 
             tsh_unit=request.form.get(
                 "tsh_unit", ""
@@ -791,7 +752,6 @@ def save_report():
             raw_text=request.form.get(
                 "raw_text", ""
             )
-
         )
 
         if (
@@ -808,7 +768,6 @@ def save_report():
             return redirect(url_for("scanner"))
 
         db.session.add(report)
-
         db.session.commit()
 
         flash(
@@ -832,6 +791,8 @@ def save_report():
     except Exception:
 
         db.session.rollback()
+
+        app.logger.exception("REPORT SAVE ERROR")
 
         flash(
             "Report could not be saved. Please try again.",
@@ -867,15 +828,11 @@ def profile():
 
             if age is not None and not 1 <= age <= 120:
 
-                raise ValueError(
-                    "Please enter a valid age."
-                )
+                raise ValueError("Please enter a valid age.")
 
             if not name:
 
-                raise ValueError(
-                    "Please enter your name."
-                )
+                raise ValueError("Please enter your name.")
 
             if health_profile is None:
 
@@ -911,7 +868,6 @@ def profile():
             )
 
             db.session.add(health_profile)
-
             db.session.commit()
 
             flash(
@@ -924,12 +880,12 @@ def profile():
         except (ValueError, TypeError) as error:
 
             db.session.rollback()
-
             flash(str(error), "error")
 
         except Exception:
 
             db.session.rollback()
+            app.logger.exception("PROFILE SAVE ERROR")
 
             flash(
                 "Profile could not be saved. Please try again.",
@@ -1053,13 +1009,9 @@ def wellness():
     ]
 
     activity_level = (
-
         health_profile.activity_level.lower()
-
         if health_profile and health_profile.activity_level
-
         else "not specified"
-
     )
 
     return render_template(
@@ -1106,13 +1058,8 @@ def history():
 
         for test in ["tsh", "t3", "t4"]:
 
-            current_value = getattr(
-                latest_report, test
-            )
-
-            previous_value = getattr(
-                previous_report, test
-            )
+            current_value = getattr(latest_report, test)
+            previous_value = getattr(previous_report, test)
 
             if (
                 current_value is not None
@@ -1150,22 +1097,18 @@ def history():
     ]
 
     chart_data = {
-
         "tsh": [
             report.tsh
             for report in chronological_reports
         ],
-
         "t3": [
             report.t3
             for report in chronological_reports
         ],
-
         "t4": [
             report.t4
             for report in chronological_reports
         ]
-
     }
 
     return render_template(
@@ -1213,10 +1156,7 @@ def appointments():
                     "Enter last visit date and follow-up interval."
                 )
 
-            last_visit = date.fromisoformat(
-                last_visit_text
-            )
-
+            last_visit = date.fromisoformat(last_visit_text)
             interval = int(interval_text)
 
             if interval < 1 or interval > 3650:
@@ -1231,30 +1171,21 @@ def appointments():
                     "Last visit date cannot be in the future."
                 )
 
-            next_visit = last_visit + timedelta(
-                days=interval
-            )
+            next_visit = last_visit + timedelta(days=interval)
 
             appointment = DoctorAppointment(
 
                 user_id=current_user.id,
-
                 doctor_name=doctor_name,
-
                 last_visit_date=last_visit,
-
                 followup_interval_days=interval,
-
                 next_visit_date=next_visit,
-
                 notes=notes,
-
                 status="Upcoming"
 
             )
 
             db.session.add(appointment)
-
             db.session.commit()
 
             flash(
@@ -1262,32 +1193,26 @@ def appointments():
                 "success"
             )
 
-            return redirect(
-                url_for("appointments")
-            )
+            return redirect(url_for("appointments"))
 
         except (ValueError, TypeError) as error:
 
             db.session.rollback()
-
             flash(str(error), "error")
 
-            return redirect(
-                url_for("appointments")
-            )
+            return redirect(url_for("appointments"))
 
         except Exception:
 
             db.session.rollback()
+            app.logger.exception("APPOINTMENT SAVE ERROR")
 
             flash(
                 "Appointment could not be saved. Please try again.",
                 "error"
             )
 
-            return redirect(
-                url_for("appointments")
-            )
+            return redirect(url_for("appointments"))
 
     appointment_list = get_user_appointments().order_by(
         DoctorAppointment.next_visit_date.asc()
@@ -1337,7 +1262,6 @@ def complete_appointment(appointment_id):
     ).first_or_404()
 
     appointment.status = "Completed"
-
     db.session.commit()
 
     flash(
@@ -1345,9 +1269,7 @@ def complete_appointment(appointment_id):
         "success"
     )
 
-    return redirect(
-        url_for("appointments")
-    )
+    return redirect(url_for("appointments"))
 
 
 # =====================================================
@@ -1367,7 +1289,6 @@ def delete_appointment(appointment_id):
     ).first_or_404()
 
     db.session.delete(appointment)
-
     db.session.commit()
 
     flash(
@@ -1375,9 +1296,7 @@ def delete_appointment(appointment_id):
         "success"
     )
 
-    return redirect(
-        url_for("appointments")
-    )
+    return redirect(url_for("appointments"))
 
 
 # =====================================================
@@ -1396,22 +1315,18 @@ def analytics():
     ]
 
     chart_data = {
-
         "tsh": [
             safe_float(report.tsh)
             for report in reports
         ],
-
         "t3": [
             safe_float(report.t3)
             for report in reports
         ],
-
         "t4": [
             safe_float(report.t4)
             for report in reports
         ]
-
     }
 
     latest_report = (
@@ -1454,9 +1369,7 @@ def file_too_large(error):
         "error"
     )
 
-    return redirect(
-        url_for("scanner")
-    )
+    return redirect(url_for("scanner"))
 
 
 # =====================================================
@@ -1464,7 +1377,6 @@ def file_too_large(error):
 # =====================================================
 
 with app.app_context():
-
     initialize_database()
 
 
@@ -1473,5 +1385,4 @@ with app.app_context():
 # =====================================================
 
 if __name__ == "__main__":
-
     app.run(debug=True)
