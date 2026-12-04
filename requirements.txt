@@ -9,4 +9,3 @@ joblib
 Pillow
 pytesseract
 pdf2image
-
