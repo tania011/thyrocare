@@ -100,79 +100,79 @@ def analyze_thyroid(values, raw_text=""):
             "message": message
         }
 
+    
     # Combined thyroid pattern analysis
 
     tsh_status = analysis["TSH"]["status"]
+    t3_status = analysis["T3"]["status"]
     t4_status = analysis["T4"]["status"]
     t4_type = analysis["T4"]["test_name"]
 
-    condition = "Inconclusive"
+    condition = "Inconclusive Thyroid Pattern"
+
+    overall = (
+        "The available thyroid values do not establish "
+        "a common combined thyroid pattern. Please consult "
+        "a healthcare professional."
+    )
 
     if t4_type == "Free T4":
 
         if tsh_status == "High" and t4_status == "Low":
-            condition = "Possible Overt Hypothyroidism"
+            condition = "Possible Hypothyroid Pattern"
             overall = (
-                "Possible Overt Hypothyroidism: TSH is high and "
-                "Free T4 is low. This pattern may be associated "
-                "with an underactive thyroid. Clinical evaluation "
-                "is required."
+                "TSH is high and Free T4 is low. "
+                "This may indicate a hypothyroid pattern."
             )
 
         elif tsh_status == "High" and t4_status == "Normal":
-            condition = "Possible Subclinical Hypothyroidism"
+            condition = "Possible Subclinical Hypothyroid Pattern"
             overall = (
-                "Possible Subclinical Hypothyroidism: TSH is high "
-                "while Free T4 remains within its reference range. "
-                "A healthcare professional should assess this pattern."
+                "TSH is high while Free T4 is normal. "
+                "This may indicate a subclinical hypothyroid pattern."
             )
 
         elif tsh_status == "Low" and t4_status == "High":
-            condition = "Possible Hyperthyroidism"
+            condition = "Possible Hyperthyroid Pattern"
             overall = (
-                "Possible Hyperthyroidism: TSH is low and Free T4 "
-                "is high. This pattern may be associated with an "
-                "overactive thyroid. Clinical evaluation is required."
+                "TSH is low and Free T4 is high. "
+                "This may indicate a hyperthyroid pattern."
             )
 
         elif tsh_status == "Low" and t4_status == "Normal":
-            condition = "Possible Subclinical Hyperthyroidism"
+            condition = "Possible Subclinical Hyperthyroid Pattern"
             overall = (
-                "Possible Subclinical Hyperthyroidism: TSH is low "
-                "while Free T4 remains within its reference range. "
-                "Further clinical assessment is needed."
+                "TSH is low while Free T4 is normal. "
+                "This may indicate a subclinical hyperthyroid pattern."
             )
 
         elif tsh_status == "Normal" and t4_status == "Normal":
-            condition = "No Abnormal Pattern Detected"
-            overall = (
-                "TSH and Free T4 are within their laboratory "
-                "reference ranges. This does not rule out every "
-                "thyroid condition."
-            )
-
-        else:
-            overall = (
-                "Inconclusive Thyroid Pattern: The available results "
-                "do not match a common interpretation pattern. "
-                "A healthcare professional should review the report."
-            )
-
-    else:
-        overall = (
-            "Inconclusive Thyroid Pattern: Free T4 was not confirmed "
-            "in the report. Total T4 cannot be treated as equivalent "
-            "to Free T4. A reliable combined interpretation cannot "
-            "be generated from this information."
-        )
+            if t3_status == "High":
+                condition = "Discordant Thyroid Results"
+                overall = (
+                    "TSH and Free T4 are normal, but T3 is high. "
+                    "This combination needs clinical review."
+                )
+            elif t3_status == "Low":
+                condition = "Discordant Thyroid Results"
+                overall = (
+                    "TSH and Free T4 are normal, but T3 is low. "
+                    "This combination needs clinical review."
+                )
+            else:
+                condition = "No Abnormal Pattern Detected"
+                overall = (
+                    "TSH, Free T4 and T3 are within their "
+                    "respective laboratory reference ranges."
+                )
 
     analysis["condition"] = condition
     analysis["overall"] = overall
 
     analysis["medical_note"] = (
-        "This is an educational, rule-based interpretation and not "
-        "a medical diagnosis. Results must be reviewed by a "
-        "qualified healthcare professional."
+        "This is an educational, rule-based interpretation "
+        "and not a medical diagnosis. Results must be reviewed "
+        "by a qualified healthcare professional."
     )
 
     return analysis
